@@ -1,0 +1,161 @@
+# ============================================================
+# 桌面端单机双协议高可用模板（Windows / macOS · Clash Verge / Mihomo Party）
+# 特点：TCP REALITY + UDP Hysteria2 端口跳跃自动故障转移、国内 DoH 防污染、
+#       禁用 IPv6 防泄漏、域名嗅探 sniffer、AI 独立分组、Steam 下载直连
+# 使用前请替换所有 YOUR_ 开头的占位符！
+# ============================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: false
+tcp-concurrent: true
+keep-alive-idle: 15
+keep-alive-interval: 15
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+      override-destination: true
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+    - "+.lan"
+    - "+.local"
+  skip-dst-address:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.arpa"
+    - "localhost.ptlogin2.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "time.*.com"
+    - "ntp.*.com"
+
+proxies:
+  - name: "VPS-REALITY"
+    type: vless
+    server: YOUR_VPS_IP
+    port: 443
+    uuid: YOUR_REALITY_UUID
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: YOUR_REALITY_PUBLIC_KEY
+      short-id: YOUR_SHORT_ID
+      support-x25519mlkem768: true
+    client-fingerprint: chrome
+
+  - name: "VPS-Hysteria2"
+    type: hysteria2
+    server: YOUR_VPS_IP
+    port: 443
+    ports: "20000-40000"
+    hop-interval: 60
+    up: "50 mbps"
+    down: "100 mbps"
+    password: YOUR_HYSTERIA2_PASSWORD
+    sni: www.bing.com
+    skip-cert-verify: true
+    disable-mtu-discovery: true
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - 🛡️ 故障转移
+      - ⚡ 自动测速
+      - VPS-REALITY
+      - VPS-Hysteria2
+      - DIRECT
+
+  - name: "🤖 AI 专用"
+    type: select
+    proxies:
+      - VPS-REALITY
+      - 🛡️ 故障转移
+      - VPS-Hysteria2
+
+  - name: "🛡️ 故障转移"
+    type: fallback
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 120
+    timeout: 5000
+    lazy: true
+
+  - name: "⚡ 自动测速"
+    type: url-test
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 80
+    timeout: 5000
+    lazy: true
+
+rules:
+  - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((GEOSITE,cn)))),REJECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,openai.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,claude.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,anthropic.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,cursor.sh,🤖 AI 专用
+  - DOMAIN-SUFFIX,cursor.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,deepmind.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN-SUFFIX,steamserver.net,DIRECT
+  - GEOSITE,microsoft@cn,DIRECT
+  - GEOSITE,apple-cn,DIRECT
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,🚀 节点选择

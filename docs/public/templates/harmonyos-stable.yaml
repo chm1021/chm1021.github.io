@@ -1,0 +1,158 @@
+# ============================================================
+# 鸿蒙设备专用优化模板（HarmonyOS · ClashBox / FlClash / Mihomo）
+# 核心优化：
+#   1. 华为联网检测域名放行 fake-ip-filter + 规则直连，彻底消除 Wi-Fi/5G 感叹号
+#   2. 华为推送 / 云空间 / 应用市场 / 主题商城直连，保障系统通知实时到达
+#   3. 省电低频探活（lazy: true + 180s/300s 间隔）
+#   4. TCP REALITY 优先，避开移动 5G 蜂窝网络 UDP QoS 限流
+# 使用前请替换所有 YOUR_ 开头的占位符！
+# ============================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 关键：放行华为连通性检测与云服务域名，防止系统误判无网络弹出感叹号
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "connectivitycheck.platform.hicloud.com"
+    - "+.hicloud.com"
+    - "+.dbankcdn.com"
+    - "+.huawei.com"
+    - "+.vmall.com"
+    - "connectivitycheck.gstatic.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "localhost.ptlogin2.qq.com"
+
+proxies:
+  - name: "VPS-REALITY"
+    type: vless
+    server: YOUR_VPS_IP
+    port: 443
+    uuid: YOUR_REALITY_UUID
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: YOUR_REALITY_PUBLIC_KEY
+      short-id: YOUR_SHORT_ID
+      support-x25519mlkem768: true
+    client-fingerprint: chrome
+
+  - name: "VPS-Hysteria2"
+    type: hysteria2
+    server: YOUR_VPS_IP
+    port: 443
+    ports: "20000-40000"
+    hop-interval: 300
+    up: "30 mbps"
+    down: "100 mbps"
+    password: YOUR_HYSTERIA2_PASSWORD
+    sni: www.bing.com
+    skip-cert-verify: true
+    disable-mtu-discovery: true
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - 🛡️ 故障转移
+      - ⚡ 自动测速
+      - VPS-REALITY
+      - VPS-Hysteria2
+      - DIRECT
+
+  - name: "🛡️ 故障转移"
+    type: fallback
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 180
+    timeout: 5000
+    lazy: true
+
+  - name: "⚡ 自动测速"
+    type: url-test
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 80
+    timeout: 5000
+    lazy: true
+
+rules:
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # 局域网与华为/鸿蒙系统服务直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,hicloud.com,DIRECT
+  - DOMAIN-SUFFIX,huawei.com,DIRECT
+  - DOMAIN-SUFFIX,huaweicloud.com,DIRECT
+  - DOMAIN-SUFFIX,dbankcdn.com,DIRECT
+  - DOMAIN-SUFFIX,vmall.com,DIRECT
+  - DOMAIN-SUFFIX,harmonyos.com,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+
+  # AI 与海外高频
+  - DOMAIN-SUFFIX,openai.com,🚀 节点选择
+  - DOMAIN-SUFFIX,chatgpt.com,🚀 节点选择
+  - DOMAIN-SUFFIX,claude.ai,🚀 节点选择
+  - DOMAIN-SUFFIX,anthropic.com,🚀 节点选择
+  - DOMAIN-SUFFIX,google.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googleapis.com,🚀 节点选择
+  - DOMAIN-SUFFIX,youtube.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googlevideo.com,🚀 节点选择
+  - DOMAIN-SUFFIX,github.com,🚀 节点选择
+  - DOMAIN-SUFFIX,x.com,🚀 节点选择
+  - DOMAIN-SUFFIX,telegram.org,🚀 节点选择
+
+  # 国内高频直连
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,tmall.com,DIRECT
+  - DOMAIN-SUFFIX,aliyun.com,DIRECT
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,jd.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,xiaohongshu.com,DIRECT
+  - DOMAIN-SUFFIX,zhihu.com,DIRECT
+  - DOMAIN-SUFFIX,meituan.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,feishu.cn,DIRECT
+
+  # 兜底
+  - GEOIP,CN,DIRECT
+  - MATCH,🚀 节点选择

@@ -1,0 +1,159 @@
+# ============================================================
+# iOS 轻量低内存优化模板（iPhone / iPad · Clash Mi / Stash）
+# 核心优化：
+#   1. 严格控制规则体积与内存占用，避免触发 iOS Network Extension 50MB OOM 杀后台
+#   2. 不引入庞大的 GeoSite 规则集，采用精简高频域名 + GeoIP 兜底，省电低内存
+#   3. Apple 推送 / iCloud / App Store / 系统更新全套直连，防照片同步偷跑服务器流量
+#   4. 优先 TCP REALITY（避开移动蜂窝网络 UDP QoS 限流），异常自动切 Hysteria2
+# 使用前请替换所有 YOUR_ 开头的占位符！
+# ============================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "captive.apple.com"
+    - "+.push.apple.com"
+    - "time.*.apple.com"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "localhost.ptlogin2.qq.com"
+
+proxies:
+  - name: "VPS-REALITY"
+    type: vless
+    server: YOUR_VPS_IP
+    port: 443
+    uuid: YOUR_REALITY_UUID
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: YOUR_REALITY_PUBLIC_KEY
+      short-id: YOUR_SHORT_ID
+      support-x25519mlkem768: true
+    client-fingerprint: chrome
+
+  - name: "VPS-Hysteria2"
+    type: hysteria2
+    server: YOUR_VPS_IP
+    port: 443
+    ports: "20000-40000"
+    hop-interval: 300
+    up: "30 mbps"
+    down: "100 mbps"
+    password: YOUR_HYSTERIA2_PASSWORD
+    sni: www.bing.com
+    skip-cert-verify: true
+    disable-mtu-discovery: true
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - 🛡️ 故障转移
+      - ⚡ 自动测速
+      - VPS-REALITY
+      - VPS-Hysteria2
+      - DIRECT
+
+  - name: "🛡️ 故障转移"
+    type: fallback
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 180
+    timeout: 5000
+    lazy: true
+
+  - name: "⚡ 自动测速"
+    type: url-test
+    proxies:
+      - VPS-REALITY
+      - VPS-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 80
+    timeout: 5000
+    lazy: true
+
+rules:
+  # 1. 屏蔽 QUIC (UDP 443)
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # 2. 局域网与 Apple / iCloud 全套直连（防推送延迟与 iCloud 同步偷跑流量）
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,apple.com,DIRECT
+  - DOMAIN-SUFFIX,icloud.com,DIRECT
+  - DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+  - DOMAIN-SUFFIX,icloud-content.com,DIRECT
+  - DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT
+  - DOMAIN-SUFFIX,me.com,DIRECT
+  - DOMAIN-SUFFIX,mzstatic.com,DIRECT
+  - DOMAIN-SUFFIX,aaplimg.com,DIRECT
+  - DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+
+  # 3. AI 与常见海外 App 强制走代理
+  - DOMAIN-SUFFIX,openai.com,🚀 节点选择
+  - DOMAIN-SUFFIX,chatgpt.com,🚀 节点选择
+  - DOMAIN-SUFFIX,claude.ai,🚀 节点选择
+  - DOMAIN-SUFFIX,anthropic.com,🚀 节点选择
+  - DOMAIN-SUFFIX,google.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googleapis.com,🚀 节点选择
+  - DOMAIN-SUFFIX,gstatic.com,🚀 节点选择
+  - DOMAIN-SUFFIX,youtube.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googlevideo.com,🚀 节点选择
+  - DOMAIN-SUFFIX,github.com,🚀 节点选择
+  - DOMAIN-SUFFIX,x.com,🚀 节点选择
+  - DOMAIN-SUFFIX,telegram.org,🚀 节点选择
+
+  # 4. 国内高频 App 秒级直连
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,tmall.com,DIRECT
+  - DOMAIN-SUFFIX,aliyun.com,DIRECT
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,jd.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,xiaohongshu.com,DIRECT
+  - DOMAIN-SUFFIX,zhihu.com,DIRECT
+  - DOMAIN-SUFFIX,meituan.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,feishu.cn,DIRECT
+
+  # 5. 兜底
+  - GEOIP,CN,DIRECT
+  - MATCH,🚀 节点选择

@@ -1,0 +1,321 @@
+# ============================================================
+# 桌面端三层融合链式分流模板（Clash Verge / Mihomo Party / FlClash）
+# 架构特点：
+#   1. 基于 Mihomo proxy-providers 自动同步前置线路，永不覆盖自建落地节点与分流规则
+#   2. 三层智能分流：
+#      - 🤖 AI 专用 → 前置专线中转进独立纯净落地机（防降智/封号、单节点锁死不频繁断开 WebSocket）
+#      - 🌍 非国内流量 → 常规海外线路（YouTube/GitHub/X/大文件不消耗纯净落地机流量）
+#      - 🇨🇳 国内直连 → DIRECT（含 Steam 下载直连、国内 DoH 防污染）
+#   3. 进阶调优：仅屏蔽海外 QUIC (保留国内 HTTP/3)、禁用 IPv6 防泄漏、sniffer 域名嗅探
+# 使用前请替换所有 YOUR_ 开头的占位符！
+# ============================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: false
+tcp-concurrent: true
+keep-alive-idle: 15
+keep-alive-interval: 15
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+      override-destination: true
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+    - "+.lan"
+    - "+.local"
+  skip-dst-address:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.arpa"
+    - "localhost.ptlogin2.qq.com"
+    - "localhost.sec.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "time.*.com"
+    - "time.*.gov"
+    - "time.*.edu.cn"
+    - "time.*.apple.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+    - "+.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "xbox.*.microsoft.com"
+    - "+.battlenet.com.cn"
+    - "+.wotgame.cn"
+
+# 外部前置线路提供者（请替换为你自己的合规订阅地址或静态前置节点）
+proxy-providers:
+  frontend_primary:
+    type: http
+    url: "https://YOUR_PRIMARY_PROVIDER_URL"
+    path: ./providers/frontend_primary.yaml
+    interval: 86400
+    header:
+      User-Agent:
+        - "clash.meta"
+    exclude-filter: "剩余流量|套餐到期|到期|重置|官网|通知|测试"
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 5000
+      lazy: true
+
+# 独立纯净落地服务器（链式落地 + 直连双协议高可用）
+proxies:
+  # --- 链式落地：经由「🔗 中转前置」进入纯净落地机（低丢包、高稳定） ---
+  - name: "[链式] US-ISP-Landing"
+    type: ss
+    server: YOUR_US_ISP_VPS_IP
+    port: 80
+    cipher: 2022-blake3-aes-128-gcm
+    password: "YOUR_SS2022_BASE64_KEY_1"
+    udp: true
+    dialer-proxy: "🔗 中转前置"
+
+  - name: "[链式] JP-Backup-Landing"
+    type: ss
+    server: YOUR_JP_VPS_IP
+    port: 80
+    cipher: 2022-blake3-aes-128-gcm
+    password: "YOUR_SS2022_BASE64_KEY_2"
+    udp: true
+    dialer-proxy: "🔗 中转前置"
+
+  # --- 美西双 ISP 直连（TCP REALITY + UDP Hysteria2 故障转移） ---
+  - name: "US-ISP-REALITY"
+    type: vless
+    server: YOUR_US_ISP_VPS_IP
+    port: 443
+    uuid: YOUR_REALITY_UUID_1
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: YOUR_REALITY_PUBLIC_KEY_1
+      short-id: YOUR_SHORT_ID_1
+      support-x25519mlkem768: true
+    client-fingerprint: chrome
+
+  - name: "US-ISP-Hysteria2"
+    type: hysteria2
+    server: YOUR_US_ISP_VPS_IP
+    port: 443
+    ports: "20000-40000"
+    hop-interval: 60
+    up: "50 mbps"
+    down: "100 mbps"
+    password: YOUR_HYSTERIA2_PASSWORD_1
+    sni: www.bing.com
+    skip-cert-verify: true
+    disable-mtu-discovery: true
+
+proxy-groups:
+  # ============================================================
+  # 第一层：日常只需要关注这 3 个顶层分流开关
+  # ============================================================
+  - name: "🤖 AI 专用"
+    type: select
+    proxies:
+      - 🔗 前置中转自建
+      - 🇺🇸 美西双ISP直连
+      - 🌍 非国内流量
+
+  - name: "🌍 非国内流量"
+    type: select
+    proxies:
+      - ✈️ 常规海外优选
+      - 🇺🇸 美西双ISP直连
+      - 🔗 前置中转自建
+      - DIRECT
+
+  - name: "🇨🇳 国内直连"
+    type: select
+    proxies:
+      - DIRECT
+      - 🌍 非国内流量
+
+  # ============================================================
+  # 第二层：按需点入细选落地机与前置线路
+  # ============================================================
+  - name: "🔗 前置中转自建"
+    type: select
+    proxies:
+      - "[链式] US-ISP-Landing"
+      - "[链式] JP-Backup-Landing"
+
+  - name: "🇺🇸 美西双ISP直连"
+    type: select
+    proxies:
+      - 🛡️ 美西自动故障转移
+      - US-ISP-REALITY
+      - US-ISP-Hysteria2
+
+  - name: "✈️ 常规海外优选"
+    type: select
+    proxies:
+      - ⚡ 常规线路自动测速
+    use:
+      - frontend_primary
+
+  # 关键实践：AI 长连接前置推荐用 fallback 锁死单条稳定专线，避免频繁切节点导致 WebSocket 断连
+  - name: "🔗 中转前置"
+    type: select
+    proxies:
+      - 🛡️ 前置稳定锁死
+      - ⚡ 常规线路自动测速
+    use:
+      - frontend_primary
+
+  # ============================================================
+  # 第三层：底层自动容灾与测速组
+  # ============================================================
+  - name: "🛡️ 前置稳定锁死"
+    type: fallback
+    use:
+      - frontend_primary
+    filter: "(?i)IEPL|IPLC|日本|香港|新加坡"
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 180
+    timeout: 5000
+    lazy: false
+
+  - name: "⚡ 常规线路自动测速"
+    type: url-test
+    use:
+      - frontend_primary
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    tolerance: 100
+    timeout: 5000
+    lazy: true
+
+  - name: "🛡️ 美西自动故障转移"
+    type: fallback
+    proxies:
+      - US-ISP-REALITY
+      - US-ISP-Hysteria2
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 120
+    timeout: 5000
+    lazy: true
+
+rules:
+  # 1. 仅拦截海外代理链路的 QUIC (UDP 443)，保留国内 HTTP/3 加速
+  - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((GEOSITE,cn)))),REJECT
+
+  # 2. 局域网直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+
+  # 3. 剥离 Google 广告与大流量视频/更新域名，避免白白消耗纯净落地机流量
+  - DOMAIN-SUFFIX,doubleclick.net,REJECT
+  - DOMAIN-SUFFIX,googleadservices.com,REJECT
+  - DOMAIN-SUFFIX,googlesyndication.com,REJECT
+  - DOMAIN-SUFFIX,youtube.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,youtu.be,🌍 非国内流量
+  - DOMAIN-SUFFIX,googlevideo.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,ytimg.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,gvt1.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,gvt2.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,ggpht.com,🌍 非国内流量
+
+  # 4. AI 工具、大模型 WebSocket 与开发生态收口到 🤖 AI 专用（防 IP 劈叉）
+  - DOMAIN-KEYWORD,antigravity,🤖 AI 专用
+  - DOMAIN-KEYWORD,cloudcode-pa,🤖 AI 专用
+  - DOMAIN-SUFFIX,openai.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,oaistatic.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,claude.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,anthropic.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,deepmind.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,cursor.sh,🤖 AI 专用
+  - DOMAIN-SUFFIX,cursor.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,perplexity.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,grok.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,x.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,poe.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,muse.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,meta.ai,🤖 AI 专用
+  - DOMAIN-SUFFIX,metaaivm.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,graph.meta.com,🤖 AI 专用
+  - DOMAIN-KEYWORD,google,🤖 AI 专用
+  - DOMAIN-SUFFIX,gstatic.com,🤖 AI 专用
+  - DOMAIN-SUFFIX,gmail.com,🤖 AI 专用
+  - PROCESS-NAME,Muse.Root.exe,🤖 AI 专用
+
+  # 5. 海外开发与社交平台走常规海外线路（省落地机流量）
+  - DOMAIN-SUFFIX,github.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,githubusercontent.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,githubassets.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,docker.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,docker.io,🌍 非国内流量
+  - DOMAIN-SUFFIX,x.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,twitter.com,🌍 非国内流量
+  - DOMAIN-SUFFIX,telegram.org,🌍 非国内流量
+  - DOMAIN-SUFFIX,t.me,🌍 非国内流量
+  - DOMAIN-SUFFIX,discord.com,🌍 非国内流量
+
+  # 6. Steam 游戏下载与国内高频直连
+  - DOMAIN-SUFFIX,steamcontent.com,🇨🇳 国内直连
+  - DOMAIN-SUFFIX,steamserver.net,🇨🇳 国内直连
+  - GEOSITE,microsoft@cn,🇨🇳 国内直连
+  - GEOSITE,apple-cn,🇨🇳 国内直连
+  - GEOSITE,cn,🇨🇳 国内直连
+  - GEOSITE,geolocation-!cn,🌍 非国内流量
+
+  # 7. 兜底规则
+  - GEOIP,CN,🇨🇳 国内直连
+  - MATCH,🌍 非国内流量

@@ -1,0 +1,117 @@
+:root {
+  --vp-c-brand-1: #2563eb;
+  --vp-c-brand-2: #3b82f6;
+  --vp-c-brand-3: #1d4ed8;
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #2563eb 30%, #06b6d4);
+}
+
+.dark {
+  --vp-c-brand-1: #60a5fa;
+  --vp-c-brand-2: #3b82f6;
+  --vp-c-brand-3: #93c5fd;
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.vp-doc blockquote {
+  border-left-width: 3px;
+}
+
+.aff-card,
+.cta-box {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.cta-box {
+  border-left: 4px solid var(--vp-c-brand-1);
+}
+
+.aff-card h4,
+.cta-box h4 {
+  margin-top: 0 !important;
+  margin-bottom: 0.6rem;
+}
+
+.rec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.rec-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--vp-c-brand-1);
+}
+
+.rec-badge-alt {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.dark .rec-badge-alt {
+  color: #34d399;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.vp-doc a.cta-btn,
+.vp-doc a.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.vp-doc a.cta-btn {
+  background: var(--vp-c-brand-1);
+  color: #ffffff !important;
+}
+
+.vp-doc a.cta-btn:hover {
+  opacity: 0.9;
+}
+
+.vp-doc a.cta-btn-secondary {
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1) !important;
+}
+
+.vp-doc a.cta-btn-secondary:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1) !important;
+}
+
+.aff-card .aff-note,
+.cta-box .aff-note {
+  font-size: 0.84rem;
+  color: var(--vp-c-text-2);
+  margin-top: 0.85rem;
+  margin-bottom: 0;
+}
