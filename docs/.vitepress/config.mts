@@ -15,6 +15,7 @@ export default defineConfig({
   },
 
   head: [
+    ['meta', { name: 'google-site-verification', content: 'W8A49ddJUFYK2jIJxIMvugXqU5Ykgg2HjNZkGXzEuKc' }],
     ['meta', { name: 'theme-color', content: '#3b82f6' }],
     ['meta', { name: 'keywords', content: 'AI防降智,双ISP,Mihomo,Clash分流,Codex重连,iOS低内存,鸿蒙感叹号,海外VPS实测' }],
     ['meta', { property: 'og:type', content: 'website' }],
