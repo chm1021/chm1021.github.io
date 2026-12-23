@@ -44,6 +44,7 @@ features:
 如果你是第一次来到这里，推荐按以下顺序阅读：
 
 1. **先看懂架构**：[既要 AI 纯净不降智，又要省流量：Mihomo 三层链式分流架构实战](/posts/ai-hybrid-routing-architecture)
-2. **避开长连接深坑**：[Codex 连续重连 149 次与桌面 AI 流量「劈叉」排查实录](/posts/codex-websocket-and-muse-fix)
-3. **抄作业配好手机/电脑**：[iOS 50MB 防杀后台与鸿蒙防感叹号最佳实践](/posts/ios-harmonyos-optimization) & [多端脱敏配置模板下载](/templates/)
-4. **选对纯净落地机**：[美西双 ISP 线路机 vs AWS Lightsail 东京：AI 落地服务器深度横评](/posts/us-dual-isp-vs-aws-tokyo) & [⭐ 自费实测海外基建清单](/recommended)
+2. **选对纯净落地机**：[美西双 ISP 线路机 vs AWS Lightsail 东京横评](/posts/us-dual-isp-vs-aws-tokyo) & [⭐ 自费实测海外基建清单](/recommended)
+3. **5 分钟搭好服务端**：[新买海外 Ubuntu VPS 5 分钟实战：BBR+FQ 与双协议一键部署脚本](/posts/vps-server-setup-guide)
+4. **抄作业配好手机/电脑**：[iOS 50MB 防杀后台与鸿蒙防感叹号](/posts/ios-harmonyos-optimization) & [多端脱敏配置模板下载](/templates/)
+5. **避开长连接深坑**：[Codex 连续重连 149 次与桌面 AI 流量「劈叉」排查实录](/posts/codex-websocket-and-muse-fix)
