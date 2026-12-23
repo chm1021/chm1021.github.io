@@ -4,17 +4,15 @@ import { useData, useRoute } from 'vitepress'
 
 /**
  * Giscus 免费评论区（基于 GitHub Discussions，完全零成本）
- * 上线后启用步骤：
- * 1. 到你的 GitHub 仓库 Settings -> Features 开启 Discussions；
- * 2. 访问 https://giscus.app/zh-CN 获取 repo / repoId / categoryId；
- * 3. 把下方 ENABLE_GISCUS 改为 true 并填入对应 ID 即可生效。
+ * 已自动绑定至 chm1021/chm1021.github.io 的 Announcements 分类。
+ * 如首次未显示，请在浏览器打开 https://github.com/apps/giscus 为该仓库点一次 Install 即可。
  */
-const ENABLE_GISCUS = false
+const ENABLE_GISCUS = true
 const GISCUS_CONFIG = {
   repo: 'chm1021/chm1021.github.io',
-  repoId: 'YOUR_REPO_ID',
+  repoId: 'R_kgDOWeGqOQ',
   category: 'Announcements',
-  categoryId: 'YOUR_CATEGORY_ID'
+  categoryId: 'DIC_kwDOWeGqOc4DOJKd'
 }
 
 const route = useRoute()
@@ -48,6 +46,7 @@ watch([() => route.path, isDark], loadGiscus)
 
 <template>
   <div v-if="ENABLE_GISCUS" class="giscus-wrapper">
+    <h3 class="giscus-title">💬 讨论与留言</h3>
     <div ref="container" />
   </div>
 </template>
@@ -57,5 +56,12 @@ watch([() => route.path, isDark], loadGiscus)
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--vp-c-divider);
+}
+
+.giscus-title {
+  margin: 0 0 1rem 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
 }
 </style>
