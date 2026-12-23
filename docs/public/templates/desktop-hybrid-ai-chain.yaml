@@ -108,7 +108,7 @@ proxies:
     server: YOUR_US_ISP_VPS_IP
     port: 80
     cipher: 2022-blake3-aes-128-gcm
-    password: "YOUR_SS2022_BASE64_KEY_1"
+    password: "YOUR_SS2022_BASE64_KEY"
     udp: true
     dialer-proxy: "🔗 中转前置"
 
@@ -126,15 +126,15 @@ proxies:
     type: vless
     server: YOUR_US_ISP_VPS_IP
     port: 443
-    uuid: YOUR_REALITY_UUID_1
+    uuid: YOUR_REALITY_UUID
     network: tcp
     tls: true
     udp: true
     flow: xtls-rprx-vision
     servername: addons.mozilla.org
     reality-opts:
-      public-key: YOUR_REALITY_PUBLIC_KEY_1
-      short-id: YOUR_SHORT_ID_1
+      public-key: YOUR_REALITY_PUBLIC_KEY
+      short-id: YOUR_SHORT_ID
       support-x25519mlkem768: true
     client-fingerprint: chrome
 
@@ -146,7 +146,7 @@ proxies:
     hop-interval: 60
     up: "50 mbps"
     down: "100 mbps"
-    password: YOUR_HYSTERIA2_PASSWORD_1
+    password: YOUR_HYSTERIA2_PASSWORD
     sni: www.bing.com
     skip-cert-verify: true
     disable-mtu-discovery: true

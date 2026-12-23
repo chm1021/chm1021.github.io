@@ -33,7 +33,7 @@ description: 长期自费使用的海外 AI 落地云主机（美西双 ISP、AW
   </ul>
   <div class="cta-actions">
     <a class="cta-btn" href="https://clients.zgovps.com/?affid=2309" target="_blank" rel="noopener noreferrer">查看 ZgoCloud 洛杉矶双 ISP 套餐 →</a>
-    <a class="cta-btn-secondary" href="/posts/vps-server-setup-guide">买完后 5 分钟一键部署脚本</a>
+    <a class="cta-btn-secondary" href="/posts/beginner-quickstart">新手 15 分钟保姆级搭建教程</a>
     <a class="cta-btn-secondary" href="/posts/us-dual-isp-vs-aws-tokyo">查看完整实测报告</a>
   </div>
   <p class="aff-note">💡 含推广返佣链接（Affiliate），不增加你的购买费用，感谢支持本站持续自费测评。</p>

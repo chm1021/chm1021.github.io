@@ -38,10 +38,16 @@ export default defineConfig({
 
     sidebar: [
       {
-        text: '核心架构与分流',
+        text: '零基础入门（从 0 到 1）',
+        items: [
+          { text: '⭐ 小白 15 分钟保姆级通关', link: '/posts/beginner-quickstart' },
+          { text: '新买 VPS 5 分钟一键服务端部署', link: '/posts/vps-server-setup-guide' }
+        ]
+      },
+      {
+        text: '进阶架构与多端调优',
         items: [
           { text: 'AI 防降智三层链式分流架构', link: '/posts/ai-hybrid-routing-architecture' },
-          { text: '新买 VPS 5 分钟一键服务端部署', link: '/posts/vps-server-setup-guide' },
           { text: 'iOS 50MB 防杀后台与鸿蒙防感叹号', link: '/posts/ios-harmonyos-optimization' },
           { text: 'Mihomo 深度体检：从安全到省流量', link: '/posts/mihomo-deep-optimization' }
         ]

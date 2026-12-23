@@ -7,14 +7,14 @@ hero:
   tagline: 解决 AI 工具降智封号、WebSocket 频繁重连、多端内存与感叹号避坑——全部基于真实自费主机与线上抓包排障沉淀。
   actions:
     - theme: brand
-      text: 阅读核心分流架构 →
-      link: /posts/ai-hybrid-routing-architecture
-    - theme: alt
-      text: 下载脱敏多端模板
-      link: /templates/
+      text: 新手 15 分钟保姆级通关 →
+      link: /posts/beginner-quickstart
     - theme: alt
       text: 自费实测主机清单
       link: /recommended
+    - theme: alt
+      text: 下载脱敏多端模板
+      link: /templates/
 
 features:
   - icon: 🧠
@@ -43,8 +43,8 @@ features:
 
 如果你是第一次来到这里，推荐按以下顺序阅读：
 
-1. **先看懂架构**：[既要 AI 纯净不降智，又要省流量：Mihomo 三层链式分流架构实战](/posts/ai-hybrid-routing-architecture)
+1. **零基础从这里开始**：[小白 15 分钟保姆级通关：从买 VPS 到电脑/手机稳用 AI](/posts/beginner-quickstart)
 2. **选对纯净落地机**：[美西双 ISP 线路机 vs AWS Lightsail 东京横评](/posts/us-dual-isp-vs-aws-tokyo) & [⭐ 自费实测海外基建清单](/recommended)
-3. **5 分钟搭好服务端**：[新买海外 Ubuntu VPS 5 分钟实战：BBR+FQ 与双协议一键部署脚本](/posts/vps-server-setup-guide)
-4. **抄作业配好手机/电脑**：[iOS 50MB 防杀后台与鸿蒙防感叹号](/posts/ios-harmonyos-optimization) & [多端脱敏配置模板下载](/templates/)
+3. **进阶架构与服务端**：[AI 防降智三层链式分流架构](/posts/ai-hybrid-routing-architecture) & [5 分钟服务端一键部署脚本](/posts/vps-server-setup-guide)
+4. **多端深度避坑**：[iOS 50MB 防杀后台与鸿蒙防感叹号](/posts/ios-harmonyos-optimization) & [多端脱敏配置模板下载](/templates/)
 5. **避开长连接深坑**：[Codex 连续重连 149 次与桌面 AI 流量「劈叉」排查实录](/posts/codex-websocket-and-muse-fix)
